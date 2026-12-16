@@ -4,7 +4,7 @@ const URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:
 let allItems = [];
 let allTabs = [];
 let currentOrder = "art";
-let currentLanguageFilter = "all";
+let currentLanguageFilters = ["all"];
 
 const languageMap = {
   "english": { code: "EN", group: "english" },
@@ -58,42 +58,45 @@ const loader = document.getElementById("loader");
 const VALID_ORDERS = new Set(["art", "release-old", "release-new", "owned-first", "owned-last"]);
 
 function getUrlState() {
-  const params = new URLSearchParams(window.location.search);
-  return {
-    order: params.get("order") || "art",
-    language: normalize(params.get("language") || "all")
-  };
+    const params = new URLSearchParams(window.location.search);
+
+    return {
+        order: params.get("order") || "art",
+        languages: params.getAll("language").map(normalize)
+    };
 }
 
 function updateUrlParams() {
-  const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(window.location.search);
 
-  if (currentOrder && currentOrder !== "art") {
-    params.set("order", currentOrder);
-  } else {
-    params.delete("order");
-  }
+    if (currentOrder !== "art") {
+        params.set("order", currentOrder);
+    } else {
+        params.delete("order");
+    }
 
-  if (currentLanguageFilter && currentLanguageFilter !== "all") {
-    params.set("language", currentLanguageFilter);
-  } else {
     params.delete("language");
-  }
 
-  const query = params.toString();
-  const newUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
-  window.history.replaceState({}, "", newUrl);
+    if (!currentLanguageFilters.includes("all")) {
+        currentLanguageFilters.forEach(language => {
+            params.append("language", language);
+        });
+    }
+
+    const query = params.toString();
+    const newUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+
+    window.history.replaceState({}, "", newUrl);
 }
 
 function applyUrlState() {
-  const { order, language } = getUrlState();
-  if (VALID_ORDERS.has(order)) currentOrder = order;
-  currentLanguageFilter = language;
+    const { order, languages } = getUrlState();
 
-  const orderSelect = document.getElementById("order");
-  if (orderSelect && VALID_ORDERS.has(currentOrder)) {
-    orderSelect.value = currentOrder;
-  }
+    if (VALID_ORDERS.has(order)) {
+        currentOrder = order;
+    }
+
+    currentLanguageFilters = languages.length ? languages : ["all"];
 }
 
 /* =====================
@@ -206,23 +209,81 @@ function discoverAndFetchAllTabs() {
 }
 
 function populateLanguageFilter() {
-  const filterSelect = document.getElementById('languageFilter');
-  if (!filterSelect) return;
+    const container = document.getElementById("languageFilter");
+    if (!container) return;
 
-  // Clear existing options except "All"
-  filterSelect.innerHTML = '<option value="all" selected>All</option>';
+    container.innerHTML = "";
 
-  // Add option for each tab
-  allTabs.forEach(tab => {
-    const option = document.createElement('option');
-    option.value = normalize(tab);
-    option.textContent = tab;
-    filterSelect.appendChild(option);
-  });
+    const allLabel = document.createElement("label");
+    allLabel.innerHTML = `
+        <input type="checkbox" value="all">
+        All languages
+    `;
+    container.appendChild(allLabel);
 
-  if ([...filterSelect.options].some(option => option.value === currentLanguageFilter)) {
-    filterSelect.value = currentLanguageFilter;
-  }
+    allTabs.forEach(tab => {
+        const label = document.createElement("label");
+
+        label.innerHTML = `
+            <input type="checkbox" value="${normalize(tab)}">
+            ${tab}
+        `;
+
+        container.appendChild(label);
+    });
+
+    updateLanguageCheckboxes();
+    updateToggleState();
+    updateLanguageDropdownText();
+}
+
+function updateLanguageDropdownText() {
+    const text = document.getElementById("languageDropdownText");
+    if (!text) return;
+
+    if (currentLanguageFilters.includes("all")) {
+        text.textContent = "All languages";
+    } else {
+        const selected = allTabs.filter(tab =>
+            currentLanguageFilters.includes(normalize(tab))
+        );
+
+        text.textContent = selected.join(", ");
+    }
+}
+
+// Open / close dropdown
+document.getElementById("languageDropdownButton")
+    .addEventListener("click", () => {
+        const dropdown = document.getElementById("languageDropdown");
+        const button = document.getElementById("languageDropdownButton");
+
+        const isOpen = dropdown.classList.toggle("open");
+
+        button.setAttribute("aria-expanded", isOpen);
+    });
+
+// Close dropdown when clicking outside
+document.addEventListener("click", e => {
+    const dropdown = document.getElementById("languageDropdown");
+
+    if (!dropdown.contains(e.target)) {
+        dropdown.classList.remove("open");
+
+        document.getElementById("languageDropdownButton")
+            .setAttribute("aria-expanded", "false");
+    }
+});
+
+function updateLanguageCheckboxes() {
+    const container = document.getElementById("languageFilter");
+    if (!container) return;
+
+    const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = currentLanguageFilters.includes(checkbox.value);
+    });
 }
 
 function createProgressRows() {
@@ -396,14 +457,14 @@ function hideLoader() {
   loader.classList.add("hidden");
 }
 
-function buildFirstReleaseByArt(items, activeLanguage) {
+function buildFirstReleaseByArt(items) {
   const map = new Map();
 
   items.forEach(item => {
     if (!item.art) return;
 
     // respect current language filter
-    if (activeLanguage !== 'all' && item.language !== getLanguageCode(activeLanguage)) return;
+    if (!isLanguageSelected(item.language)) return;
 
     const art = item.art;
     const year = item.releaseYear || 9999;
@@ -416,12 +477,17 @@ function buildFirstReleaseByArt(items, activeLanguage) {
   return map;
 }
 
+function isLanguageSelected(language) {
+    return currentLanguageFilters.includes("all") ||
+        currentLanguageFilters.includes(normalize(language));
+}
+
 /* =====================
    SORTING
 ===================== */
 function sortItems(items) {
   // 🔹 build first-release map once per sort
-  const firstReleaseByArt = buildFirstReleaseByArt(items, currentLanguageFilter);
+  const firstReleaseByArt = buildFirstReleaseByArt(items);
 
   return items.sort((a, b) => {
 
@@ -530,8 +596,14 @@ function render() {
   let itemsToShow = allItems.filter(isValidItem);
 
   // apply language filter (show only items matching the language selection)
-  if (currentLanguageFilter !== 'all') {
-    itemsToShow = itemsToShow.filter(i => i.language === getLanguageCode(currentLanguageFilter));
+  if (!currentLanguageFilters.includes("all")) {
+      const selectedCodes = currentLanguageFilters
+          .map(getLanguageCode)
+          .filter(Boolean);
+
+      itemsToShow = itemsToShow.filter(i =>
+          selectedCodes.includes(i.language)
+      );
   }
   const items = sortItems(itemsToShow);
 
@@ -608,18 +680,90 @@ function render() {
 /* =====================
    CONTROLS
 ===================== */
-document.getElementById("order").addEventListener("change", e => {
-  currentOrder = e.target.value;
-  updateUrlParams();
-  render();
+const orderDropdown = document.getElementById("orderDropdown");
+const orderButton = document.getElementById("orderDropdownButton");
+const orderMenu = document.getElementById("orderMenu");
+const orderText = document.getElementById("orderDropdownText");
+
+const ORDER_LABELS = {
+    "art": "Art",
+    "release-old": "Release old→new",
+    "release-new": "Release new→old",
+    "owned-first": "Owned first",
+    "owned-last": "Missing first"
+};
+
+function updateOrderDropdown() {
+    orderText.textContent = ORDER_LABELS[currentOrder] || "Art";
+
+    orderMenu.querySelectorAll('input[type="radio"]').forEach(input => {
+        input.checked = input.value === currentOrder;
+    });
+}
+
+// Initialize dropdown
+updateOrderDropdown();
+
+orderButton.addEventListener("click", () => {
+    const isOpen = orderDropdown.classList.toggle("open");
+    orderButton.setAttribute("aria-expanded", isOpen);
+});
+
+orderMenu.addEventListener("change", e => {
+    if (e.target.type !== "radio") return;
+
+    currentOrder = e.target.value;
+
+    updateOrderDropdown();
+    updateUrlParams();
+    render();
+
+    orderDropdown.classList.remove("open");
+    orderButton.setAttribute("aria-expanded", "false");
+});
+
+document.addEventListener("click", e => {
+    if (!orderDropdown.contains(e.target)) {
+        orderDropdown.classList.remove("open");
+        orderButton.setAttribute("aria-expanded", "false");
+    }
 });
 
 // Language display filter
-document.getElementById('languageFilter').addEventListener('change', e => {
-  currentLanguageFilter = e.target.value;
-  updateToggleState();
-  updateUrlParams();
-  render();
+document.getElementById("languageFilter").addEventListener("change", e => {
+    const checkbox = e.target;
+
+    if (checkbox.type !== "checkbox") return;
+
+    const language = checkbox.value;
+
+    if (language === "all") {
+        currentLanguageFilters = ["all"];
+    } else {
+        currentLanguageFilters = currentLanguageFilters.filter(
+            lang => lang !== "all"
+        );
+
+        if (checkbox.checked) {
+            if (!currentLanguageFilters.includes(language)) {
+                currentLanguageFilters.push(language);
+            }
+        } else {
+            currentLanguageFilters = currentLanguageFilters.filter(
+                lang => lang !== language
+            );
+        }
+
+        if (currentLanguageFilters.length === 0) {
+            currentLanguageFilters = ["all"];
+        }
+    }
+
+    updateLanguageCheckboxes();
+    updateToggleState();
+    updateUrlParams();
+    updateLanguageDropdownText();
+    render();
 });
 
 /* =====================
@@ -632,7 +776,7 @@ const progressToggle = document.getElementById('progressToggle');
 let progressCollapsed = true;
 
 function updateToggleState() {
-  const isAllLanguages = currentLanguageFilter === 'all';
+  const isAllLanguages = currentLanguageFilters.includes("all");
 
   if (!isAllLanguages) {
     // When specific language selected, always expand and hide toggle
@@ -679,11 +823,14 @@ function updateProgress() {
 
   // Packs progress (filtered by language if applicable)
   let packsToShow = packs;
-  if (currentLanguageFilter !== 'all') {
-    const filterLang = getLanguageCode(currentLanguageFilter);
-    if (filterLang) {
-      packsToShow = packs.filter(i => i.language === filterLang);
-    }
+  if (!currentLanguageFilters.includes("all")) {
+      const selectedCodes = currentLanguageFilters
+          .map(getLanguageCode)
+          .filter(Boolean);
+
+      packsToShow = packs.filter(i =>
+          selectedCodes.includes(i.language)
+      );
   }
   const totalPacks = packsToShow.length;
   const ownedPacks = packsToShow.filter(i => normalize(i.inCollection) === 'x').length;
@@ -730,14 +877,16 @@ function updateProgress() {
   const pctAll = renderBar('progressAll', ownedAll, boughtAll, totalAll);
 
   // Show/hide language rows based on currentLanguageFilter
-  const showAll = currentLanguageFilter === 'all';
+  const showAll = currentLanguageFilters.includes("all");
   const rowAll = document.getElementById('rowAll');
   if (rowAll) rowAll.style.display = showAll ? 'flex' : 'none';
 
   // Process each tab's progress (excluding packs)
   allTabs.forEach(tab => {
     const tabNormalized = normalize(tab);
-    const tabItems = cards.filter(i => i.language === getLanguageCode(tabNormalized));
+    const tabItems = cards.filter(i =>
+        i.language === getLanguageCode(tabNormalized)
+    );
     const totalTab = tabItems.length;
     const ownedTab = tabItems.filter(i => normalize(i.inCollection) === 'x').length;
     const boughtTab = tabItems.filter(i => normalize(i.inCollection) === 'k').length;
@@ -748,7 +897,8 @@ function updateProgress() {
 
     const pctTab = renderBar(progressId, ownedTab, boughtTab, totalTab);
 
-    const showTab = currentLanguageFilter === 'all' || currentLanguageFilter === tabNormalized;
+    const showTab = currentLanguageFilters.includes("all") ||
+      currentLanguageFilters.includes(tabNormalized);
     const row = document.getElementById(rowId);
     if (row) row.style.display = showTab ? 'flex' : 'none';
 
@@ -786,11 +936,14 @@ function updateProgress() {
 
   // Cameos progress (filtered by language if applicable)
   let cameosToShow = cameos;
-  if (currentLanguageFilter !== 'all') {
-    const filterLang = getLanguageCode(currentLanguageFilter);
-    if (filterLang) {
-      cameosToShow = cameos.filter(i => i.language === filterLang);
-    }
+  if (!currentLanguageFilters.includes("all")) {
+      const selectedCodes = currentLanguageFilters
+          .map(getLanguageCode)
+          .filter(Boolean);
+
+      cameosToShow = cameos.filter(i =>
+          selectedCodes.includes(i.language)
+      );
   }
   const totalCameos = cameosToShow.length;
   const ownedCameos = cameosToShow.filter(i => normalize(i.inCollection) === 'x').length;

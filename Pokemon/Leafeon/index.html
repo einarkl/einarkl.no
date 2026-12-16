@@ -44,23 +44,66 @@
 		</header>
 
 		<div class="controls">
-			<label>
-				Order:
-				<select id="order">
-					<option value="art" selected>Art</option>
-					<option value="release-old">Release old→new</option>
-					<option value="release-new">Release new→old</option>
-					<option value="owned-first">Owned first</option>
-					<option value="owned-last">Missing first</option>
-				</select>
-			</label>
+			<div class="order-filter">
+				<label>Order:</label>
 
-			<label>
-				Language:
-				<select id="languageFilter">
-					<option value="all" selected>All</option>
-				</select>
-			</label>
+				<div class="order-dropdown" id="orderDropdown">
+					<button
+						type="button"
+						class="order-dropdown-button"
+						id="orderDropdownButton"
+						aria-expanded="false"
+					>
+						<span id="orderDropdownText">Art</span>
+						<span class="dropdown-arrow">▾</span>
+					</button>
+
+					<div class="order-dropdown-menu" id="orderMenu">
+						<label>
+							<input type="radio" name="order" value="art">
+							Art
+						</label>
+						<label>
+							<input type="radio" name="order" value="release-old">
+							Release old→new
+						</label>
+						<label>
+							<input type="radio" name="order" value="release-new">
+							Release new→old
+						</label>
+						<label>
+							<input type="radio" name="order" value="owned-first">
+							Owned first
+						</label>
+						<label>
+							<input type="radio" name="order" value="owned-last">
+							Missing first
+						</label>
+					</div>
+				</div>
+			</div>
+
+			<div class="language-filter">
+				<label>Language:</label>
+				<div class="language-dropdown" id="languageDropdown">
+					<button
+						type="button"
+						class="language-dropdown-button"
+						id="languageDropdownButton"
+						aria-expanded="false"
+					>
+						<span id="languageDropdownText">All languages</span>
+						<span class="dropdown-arrow">▾</span>
+					</button>
+
+					<div
+						class="language-dropdown-menu"
+						id="languageFilter"
+					>
+						<!-- Checkboxes are populated by JavaScript -->
+					</div>
+				</div>
+			</div>
 		</div>
 
 		<section class="progress-section" aria-label="Collection progress">

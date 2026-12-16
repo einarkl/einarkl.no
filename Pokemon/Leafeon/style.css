@@ -184,6 +184,204 @@ header h1 {
     gap: 16px;
     flex-wrap: wrap;
     border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+}
+
+.controls > label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* =====================
+   LANGUAGE DROPDOWN
+===================== */
+
+.language-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.language-dropdown {
+    position: relative;
+    min-width: 220px;
+}
+
+.language-dropdown-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-align: left;
+}
+
+.language-dropdown-button:hover {
+    border-color: #888;
+}
+
+.dropdown-arrow {
+    transition: transform 0.2s;
+}
+
+.language-dropdown.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.language-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 100%;
+    min-width: 220px;
+    max-height: 280px;
+    overflow-y: auto;
+    z-index: 100;
+    padding: 6px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.language-dropdown.open .language-dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.language-dropdown-menu label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 5px;
+    color: var(--text);
+    font-size: 0.85rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.language-dropdown-menu label:hover {
+    background: var(--bg);
+}
+
+.language-dropdown-menu input[type="checkbox"] {
+    margin: 0;
+    accent-color: #43a047;
+    cursor: pointer;
+}
+
+.language-dropdown-menu label:has(input:checked) {
+    background: rgba(67, 160, 71, 0.12);
+}
+
+.language-dropdown-menu input[type="checkbox"]:focus-visible {
+    outline: 2px solid #43a047;
+    outline-offset: 3px;
+}
+
+/* =====================
+   ORDER DROPDOWN
+===================== */
+
+.order-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.order-dropdown {
+    position: relative;
+    min-width: 220px;
+}
+
+.order-dropdown-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-align: left;
+}
+
+.order-dropdown-button:hover {
+    border-color: #888;
+}
+
+.order-dropdown .dropdown-arrow {
+    transition: transform 0.2s;
+}
+
+.order-dropdown.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.order-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 100%;
+    min-width: 220px;
+    padding: 6px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    z-index: 100;
+}
+
+.order-dropdown.open .order-dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.order-dropdown-menu label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 5px;
+    color: var(--text);
+    font-size: 0.85rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.order-dropdown-menu label:hover {
+    background: var(--bg);
+}
+
+.order-dropdown-menu input[type="radio"] {
+    margin: 0;
+    accent-color: #43a047;
+    cursor: pointer;
+}
+
+.order-dropdown-menu label:has(input:checked) {
+    background: rgba(67, 160, 71, 0.12);
 }
 
 /* =====================
@@ -314,11 +512,6 @@ header h1 {
 .badge.bought {
     background: #fbc02d;
     color: #222;
-}
-
-.badge.einar {
-    background: #fb532d;
-    color: #fff;
 }
 
 /* =====================

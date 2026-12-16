@@ -184,66 +184,6 @@ header h1 {
     gap: 16px;
     flex-wrap: wrap;
     border-bottom: 1px solid var(--border);
-    align-items: flex-start;
-}
-
-.controls > label {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-/* =====================
-   LANGUAGE FILTER
-===================== */
-.language-filter {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    color: var(--text);
-    font-size: 0.9rem;
-}
-
-.language-checkboxes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.language-checkboxes label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--text);
-    font-size: 0.85rem;
-    cursor: pointer;
-    user-select: none;
-    transition: background 0.2s, border-color 0.2s;
-}
-
-.language-checkboxes label:hover {
-    background: var(--bg);
-    border-color: #888;
-}
-
-.language-checkboxes input[type="checkbox"] {
-    margin: 0;
-    accent-color: #43a047;
-    cursor: pointer;
-}
-
-.language-checkboxes label:has(input:checked) {
-    border-color: #43a047;
-    background: rgba(67, 160, 71, 0.12);
-}
-
-.language-checkboxes input[type="checkbox"]:focus-visible {
-    outline: 2px solid #43a047;
-    outline-offset: 3px;
 }
 
 /* =====================
