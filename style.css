@@ -12,6 +12,7 @@ body {
     margin: 0;
     padding: 0;
     overflow: hidden;
+    font-family: system-ui, sans-serif;
 }
 
 #commingSoon {
@@ -28,4 +29,35 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+h1 {
+    color: #aaaaaa;
+    margin: 0;
+    cursor: default;
+    font-weight: normal;
+}
+
+a:link {
+    color: #aaaaaa;
+    text-decoration: none;
+    transition: color 0.5s linear;
+    -webkit-transition: color 0.5s linear;
+}
+
+/* visited link */
+a:visited {
+    color: #aaaaaa;
+}
+
+/* mouse over link */
+a:hover {
+    color: #ffffff;
+    transition: color 0.5s linear;
+    -webkit-transition: color 0.5s linear;
+}
+
+/* selected link */
+a:active {
+    color: #aaaaaa;
 }
